@@ -1,0 +1,17 @@
+[project]
+name = "academy-expansion-data"
+version = "0.1.0"
+description = "Analyse exploratoire des donnees educatives de la Banque Mondiale pour la strategie d'expansion internationale d'EdTech Academy."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "ipykernel>=6.0.0",
+]
+
+[dependency-groups]
+dev = []
+

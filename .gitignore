@@ -1,0 +1,34 @@
+# Environnements virtuels & Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Données brutes volumineuses (EdStatsData.csv ~ 326 Mo > limite GitHub de 100 Mo)
+data/raw/*.csv
+data/raw/*.xlsx
+data/raw/*.zip
+
+# Documentation locale, présentations et figures exportées (hors GitHub)
+docs/
+
+# Logs & système
+*.log
+.DS_Store
+Thumbs.db
+# Exclusions système et caches automatiques GodiForge
+AppData/
+*.pyc
+Desktop/
+Temp/
+Logs/
+node_modules/
+dist/
+build/
