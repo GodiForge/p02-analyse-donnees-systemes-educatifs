@@ -23,26 +23,30 @@ Ce dépôt est structuré pour séparer clairement le code et les livrables lég
 
 ```text
 p02-analyse-donnees-systemes-educatifs/
-├── .gitignore                                       # Exclut .venv/, data/raw/*.csv (> 100 Mo) et docs/
-├── .python-version                                  # Version Python cible (3.12)
-├── pyproject.toml                                   # Configuration du projet et dépendances Python (uv)
-├── uv.lock                                          # Verrouillage déterministe des dépendances résolues
-├── README.md                                        # Documentation du projet (méthodologie, résultats, exécution)
-│
+├── .gitignore
+├── .python-version
+├── pyproject.toml
+├── uv.lock
+├── README.md
 ├── notebooks/
-│   └── analyse_exploratoire_edstats.ipynb           # Notebook complet d'analyse exploratoire et de scoring
-│
+│   └── analyse_exploratoire_edstats.ipynb
 ├── data/
 │   ├── raw/
-│   │   ├── README.md                                # Lien de téléchargement (AWS / OpenClassrooms) et consignes
-│   │   └── (EdStats*.csv en local uniquement)       # Ignoré par Git via .gitignore (EdStatsData.csv ≈ 326 Mo)
+│   │   ├── README.md
+│   │   └── (EdStats*.csv en local)
 │   └── processed/
-│       ├── Matrice_Pays_Indicateurs_Clean.csv       # Matrice nettoyée finale (212 pays × 4 piliers)
-│       └── Recommandations_Expansion_Academy.csv    # Palmarès final Top 10 avec Score_Attractivite (/100)
-│
-└── docs/                                            # [Ignoré par Git] Dossier local pour les figures exportées
-    └── figures/                                     # Visuels générés par le notebook (PNG)
+│       ├── Matrice_Pays_Indicateurs_Clean.csv
+│       └── Recommandations_Expansion_Academy.csv
+└── docs/
+    └── figures/
 ```
+
+**Détail des fichiers et dossiers :**
+- **Racine :** `.gitignore` (exclut `.venv/`, `data/raw/*.csv` et `docs/`), `.python-version` (Python `3.12`), `pyproject.toml` et `uv.lock` (dépendances gérées par `uv`).
+- **`notebooks/analyse_exploratoire_edstats.ipynb` :** notebook complet d'audit, de nettoyage, d'analyse exploratoire et de scoring.
+- **`data/raw/` :** contient [`README.md`](data/raw/README.md) (lien de téléchargement AWS / OpenClassrooms) et, en local uniquement, les 5 CSV bruts (`EdStatsData.csv` ≈ 326 Mo).
+- **`data/processed/` :** exports finaux versionnés ([`Matrice_Pays_Indicateurs_Clean.csv`](data/processed/Matrice_Pays_Indicateurs_Clean.csv) pour les `212` pays × `4` piliers, et [`Recommandations_Expansion_Academy.csv`](data/processed/Recommandations_Expansion_Academy.csv) pour le Top 10).
+- **`docs/figures/` :** dossier local (ignoré par Git) pour les graphiques PNG générés par le notebook.
 
 > **Note sur `.gitignore` :**
 > - `data/raw/*.csv` (ainsi que `*.zip` et `*.xlsx`) est exclu car `EdStatsData.csv` pèse ~326 Mo et dépasse la limite stricte de **100 Mo par fichier** imposée par GitHub.
@@ -58,14 +62,11 @@ L'intégralité du pipeline est implémentée dans [`notebooks/analyse_explorato
 
 Chaque fichier CSV de la Banque Mondiale est chargé avec Pandas et inspecté via une fonction automatisée (`audit_et_nettoyage`) qui mesure la volumétrie, vérifie l'absence de doublons, supprime les colonnes vides à 100 % et calcule les statistiques descriptives :
 
-| Fichier source | Rôle / Grain d'une ligne | Dimensions initiales | Après suppression des colonnes 100 % vides | Décision analytique |
-| :--- | :--- | :---: | :---: | :--- |
-| `EdStatsData.csv` | 1 ligne = 1 pays × 1 indicateur × séries annuelles | `886 930` × `70` | `886 930` × `69` (`1` col. supprimée) | **Table de faits principale** conservée pour le scoring |
-| `EdStatsCountry.csv` | 1 ligne = 1 entité géographique (pays ou agrégat) | `241` × `32` | `241` × `31` (`1` col. supprimée) | **Référentiel géographique** utilisé pour purger les faux pays |
-| `EdStatsSeries.csv` | 1 ligne = 1 indicateur (code, nom, méthodologie) | `3 665` × `21` | `3 665` × `15` (`6` col. supprimées) | **Dictionnaire métier** utilisé pour cibler les indicateurs |
-| `EdStatsCountry-Series.csv` | 1 ligne = source spécifique d'un couple pays/indicateur | `613` × `4` | `613` × `3` (`1` col. supprimée) | Audité puis écarté (métadonnées non décisives pour le score) |
-| `EdStatsFootNote.csv` | 1 ligne = commentaire annuel par pays et indicateur | `643 638` × `5` | `643 638` × `4` (`1` col. supprimée) | Audité et nettoyé puis écarté (faible ROI d'intégration) |
-
+- **`EdStatsData.csv`** — *1 ligne = 1 pays × 1 indicateur × séries annuelles* (`886 930` × `70` → `886 930` × `69`, `1` col. supprimée) : **table de faits principale** conservée pour le scoring.
+- **`EdStatsCountry.csv`** — *1 ligne = 1 entité géographique (pays ou agrégat)* (`241` × `32` → `241` × `31`, `1` col. supprimée) : **référentiel géographique** utilisé pour purger les faux pays.
+- **`EdStatsSeries.csv`** — *1 ligne = 1 indicateur (code, nom, méthodologie)* (`3 665` × `21` → `3 665` × `15`, `6` col. supprimées) : **dictionnaire métier** utilisé pour cibler les indicateurs.
+- **`EdStatsCountry-Series.csv`** — *1 ligne = source spécifique d'un couple pays/indicateur* (`613` × `4` → `613` × `3`, `1` col. supprimée) : audité puis écarté (métadonnées non décisives pour le score).
+- **`EdStatsFootNote.csv`** — *1 ligne = commentaire annuel par pays et indicateur* (`643 638` × `5` → `643 638` × `4`, `1` col. supprimée) : audité et nettoyé puis écarté (faible ROI d'intégration).
 - **Doublons exacts :** `0` doublon détecté sur l'ensemble des 5 tables.
 
 ### Phase 2 — Nettoyage géographique & filtrage temporel initial
@@ -119,12 +120,10 @@ Chaque fichier CSV de la Banque Mondiale est chargé avec Pandas et inspecté vi
 
 ### Les 4 piliers retenus pour le modèle de scoring
 
-| Pilier métier | Indicateur EdStats retenu | Médiane mondiale | Rôle dans la décision |
-| :--- | :--- | :---: | :--- |
-| **Pouvoir d'achat** | `GDP per capita (constant 2005 US$)` | `5 759,44 $` | Solvabilité financière des foyers |
-| **Taille du marché** | `Population of the official age for secondary education, both sexes (number)` | `749 368,50` | Volume potentiel d'élèves cibles |
-| **Durée secondaire** | `Theoretical duration of secondary education (years)` | `6,00` ans | Durée globale du cycle secondaire |
-| **Durée lycée** | `Theoretical duration of upper secondary education (years)` | `3,00` ans | Adéquation avec le parcours second cycle / lycée |
+1. **Pouvoir d'achat** — `GDP per capita (constant 2005 US$)` (médiane : `5 759,44 $`) : mesure la solvabilité financière des foyers.
+2. **Taille du marché** — `Population of the official age for secondary education, both sexes (number)` (médiane : `749 368,50`) : mesure le volume potentiel d'élèves cibles.
+3. **Durée secondaire** — `Theoretical duration of secondary education (years)` (médiane : `6,00` ans) : mesure la durée globale du cycle secondaire.
+4. **Durée lycée** — `Theoretical duration of upper secondary education (years)` (médiane : `3,00` ans) : mesure l'adéquation avec le parcours second cycle / lycée.
 
 Ces 4 critères indépendants (corrélation de Spearman ≤ `0,90`) sont imputés par la **médiane mondiale**, normalisés sur `[0, 100]` (Min-Max) puis agrégés par moyenne arithmétique équipondérée pour obtenir le `Score_Attractivite`.
 
@@ -157,33 +156,30 @@ Résultats issus de [`data/processed/Recommandations_Expansion_Academy.csv`](dat
 
 ### Étape 1 — Prérequis
 
-1. **Git** installé ([git-scm.com](https://git-scm.com/)).
-2. **`uv`** installé (gestionnaire d'environnements et de paquets Python) :
-   - **Windows (PowerShell) :**
-     ```powershell
-     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-     ```
-   - **macOS / Linux :**
-     ```bash
-     curl -LsSf https://astral.sh/uv/install.sh | sh
-     ```
-   - Vérification :
-     ```bash
-     uv --version
-     ```
+1. **Python** (`>= 3.9`, testé avec `3.12`) et **Git** installés ([python.org](https://www.python.org/), [git-scm.com](https://git-scm.com/)).
+2. **`uv`** installé via Python (`pip`) :
+
+```bash
+python -m pip install uv
+uv --version
+```
 
 ### Étape 2 — Récupération du dépôt et installation de l'environnement (`uv`)
 
-1. Cloner le dépôt et se placer dans le dossier du projet :
-   ```bash
-   git clone https://github.com/GodiForge/p02-analyse-donnees-systemes-educatifs.git
-   cd p02-analyse-donnees-systemes-educatifs
-   ```
-2. Créer l'environnement virtuel `.venv/` (Python 3.12) et installer les dépendances verrouillées dans `uv.lock` :
-   ```bash
-   uv sync
-   ```
-   *(Pour regénérer `uv.lock` après une mise à jour de `pyproject.toml` : `uv lock` puis `uv sync`.)*
+Cloner le dépôt et se placer dans le dossier du projet :
+
+```bash
+git clone https://github.com/GodiForge/p02-analyse-donnees-systemes-educatifs.git
+cd p02-analyse-donnees-systemes-educatifs
+```
+
+Créer l'environnement virtuel `.venv/` (Python 3.12) et installer les dépendances verrouillées dans `uv.lock` :
+
+```bash
+uv sync
+```
+
+*(Pour regénérer `uv.lock` après une mise à jour de `pyproject.toml` : `uv lock` puis `uv sync`.)*
 
 ### Étape 3 — Mise en place des données sources (`data/raw/`)
 
@@ -202,9 +198,11 @@ Les 5 fichiers CSV bruts étant exclus de GitHub (en raison de `EdStatsData.csv`
 ### Étape 4 — Exécution du Notebook Jupyter
 
 1. Enregistrer le noyau Jupyter de l'environnement `.venv` (optionnel si votre IDE sélectionne déjà `.venv` automatiquement) :
-   ```bash
-   uv run python -m ipykernel install --user --name academy-expansion-data --display-name "Python (EdTech Academy P02)"
-   ```
+
+```bash
+uv run python -m ipykernel install --user --name edtech-p02
+```
+
 2. Ouvrir [`notebooks/analyse_exploratoire_edstats.ipynb`](notebooks/analyse_exploratoire_edstats.ipynb) dans VS Code ou via Jupyter (`uv run --with jupyter jupyter lab`), sélectionner le noyau `.venv` et exécuter toutes les cellules (**Run All**).
    - Les fichiers CSV de sortie sont écrits dans `data/processed/`.
    - La figure exemple `Distribution_Indicateur_Exemple.png` est générée localement (dans `docs/figures/` si `docs/` existe, sinon à la racine du projet).
