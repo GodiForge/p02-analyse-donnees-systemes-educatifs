@@ -13,7 +13,7 @@ Ce dossier doit contenir les 5 fichiers CSV sources de la Banque Mondiale utilis
 
 ## Téléchargement des données
 
-1. Rendez-vous sur le portail officiel de la Banque Mondiale :
-   [Education Statistics (EdStats) — World Bank Data Catalog](https://datacatalog.worldbank.org/search/dataset/0038480/education-statistics)
-2. Téléchargez l'archive CSV complète et extrayez les 5 fichiers `EdStats*.csv` directement dans ce dossier `data/raw/`.
+1. Téléchargez l'archive du jeu de données mise à disposition pour ce projet (OpenClassrooms / AWS) :
+   [Projet+Python_Dataset_Edstats_csv.zip](https://s3-eu-west-1.amazonaws.com/static.oc-static.com/prod/courses/files/Parcours_data_scientist/Projet+-+Donn%C3%A9es+%C3%A9ducatives/Projet+Python_Dataset_Edstats_csv.zip)
+2. Extrayez les 5 fichiers `EdStats*.csv` directement dans ce dossier `data/raw/`.
 

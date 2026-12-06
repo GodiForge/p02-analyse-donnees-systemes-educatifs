@@ -4,22 +4,22 @@
 [![uv](https://img.shields.io/badge/Package%20Manager-uv-DE5FE9?logo=astral&logoColor=white)](https://docs.astral.sh/uv/)
 [![Pandas](https://img.shields.io/badge/Pandas-3.x-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
 
-Projet d'analyse exploratoire des données ouvertes de la Banque Mondiale (**Education Statistics — EdStats**) visant à déterminer les pays à plus fort potentiel pour l'expansion internationale de la start-up **EdTech Academy** (formation en ligne à destination des **lycéens** et **étudiants universitaires**).
+Projet d'analyse exploratoire des données ouvertes de la Banque Mondiale (**Education Statistics — EdStats**, archive fournie dans le cadre du parcours OpenClassrooms) visant à déterminer les pays à plus fort potentiel pour l'expansion internationale de la start-up **EdTech Academy** (formation en ligne à destination des **lycéens** et **étudiants universitaires**).
 
 ---
 
 ## Sommaire
 
-1. [Arborescence du projet & périmètre GitHub](#1-arborescence-du-projet--périmètre-github)
+1. [Arborescence du projet et périmètre GitHub](#1-arborescence-du-projet-et-périmètre-github)
 2. [Détail complet de la démarche analytique (Notebook)](#2-détail-complet-de-la-démarche-analytique-notebook)
-3. [Contenu complet et explications de la présentation finale (PPTX)](#3-contenu-complet-et-explications-de-la-présentation-finale-pptx)
-4. [Processus complet de déploiement et d'exécution](#4-processus-complet-de-déploiement-et-dexécution)
+3. [Résultats clés et recommandations (Top 10)](#3-résultats-clés-et-recommandations-top-10)
+4. [Processus complet d'installation et d'exécution](#4-processus-complet-dinstallation-et-dexécution)
 
 ---
 
-## 1. Arborescence du projet & périmètre GitHub
+## 1. Arborescence du projet et périmètre GitHub
 
-Ce dépôt est structuré pour séparer clairement le code et les livrables légers versionnés sur GitHub des fichiers bruts volumineux et documents locaux exclus par `.gitignore` :
+Ce dépôt est structuré pour séparer clairement le code et les livrables légers versionnés sur GitHub des fichiers bruts volumineux et exports locaux exclus par `.gitignore` :
 
 ```text
 p02-analyse-donnees-systemes-educatifs/
@@ -27,33 +27,32 @@ p02-analyse-donnees-systemes-educatifs/
 ├── .python-version                                  # Version Python cible (3.12)
 ├── pyproject.toml                                   # Configuration du projet et dépendances Python (uv)
 ├── uv.lock                                          # Verrouillage déterministe des dépendances résolues
-├── README.md                                        # Documentation complète (méthodologie, PPTX, déploiement)
+├── README.md                                        # Documentation du projet (méthodologie, résultats, exécution)
 │
 ├── notebooks/
-│   └── Godinho_Mikael_1_notebook_072026.ipynb       # Notebook complet d'analyse exploratoire et de scoring
+│   └── analyse_exploratoire_edstats.ipynb           # Notebook complet d'analyse exploratoire et de scoring
 │
 ├── data/
 │   ├── raw/
-│   │   ├── README.md                                # Source Banque Mondiale et consignes de téléchargement
+│   │   ├── README.md                                # Lien de téléchargement (AWS / OpenClassrooms) et consignes
 │   │   └── (EdStats*.csv en local uniquement)       # Ignoré par Git via .gitignore (EdStatsData.csv ≈ 326 Mo)
 │   └── processed/
 │       ├── Matrice_Pays_Indicateurs_Clean.csv       # Matrice nettoyée finale (212 pays × 4 piliers)
 │       └── Recommandations_Expansion_Academy.csv    # Palmarès final Top 10 avec Score_Attractivite (/100)
 │
-└── docs/                                            # [Ignoré par Git] Support PPTX et graphiques locaux
-    ├── Godinho_Mikael_2_presentation_072026.pptx    # Présentation finale (11 slides)
-    └── figures/                                     # Visuels exportés (PNG haute définition)
+└── docs/                                            # [Ignoré par Git] Dossier local pour les figures exportées
+    └── figures/                                     # Visuels générés par le notebook (PNG)
 ```
 
 > **Note sur `.gitignore` :**
-> - `data/raw/*.csv` est exclu car `EdStatsData.csv` pèse ~326 Mo et dépasse la limite stricte de **100 Mo par fichier** imposée par GitHub.
-> - `docs/` (qui regroupe la présentation `.pptx` et les images générées) ainsi que `.venv/` sont également ignorés afin de garder le dépôt GitHub léger, propre et centré sur le code, la configuration `uv` et les résultats CSV exploitables.
+> - `data/raw/*.csv` (ainsi que `*.zip` et `*.xlsx`) est exclu car `EdStatsData.csv` pèse ~326 Mo et dépasse la limite stricte de **100 Mo par fichier** imposée par GitHub.
+> - `docs/` (regroupant les images et figures générées en local) ainsi que `.venv/` sont également ignorés afin de garder le dépôt GitHub léger, propre et centré sur le code, la configuration `uv` et les résultats CSV exploitables.
 
 ---
 
 ## 2. Détail complet de la démarche analytique (Notebook)
 
-L'intégralité du pipeline est implémentée dans [`notebooks/Godinho_Mikael_1_notebook_072026.ipynb`](notebooks/Godinho_Mikael_1_notebook_072026.ipynb) et se décompose en **5 grandes phases** :
+L'intégralité du pipeline est implémentée dans [`notebooks/analyse_exploratoire_edstats.ipynb`](notebooks/analyse_exploratoire_edstats.ipynb) et se décompose en **5 grandes phases** :
 
 ### Phase 1 — Chargement et audit qualité des 5 tables sources
 
@@ -112,79 +111,28 @@ Chaque fichier CSV de la Banque Mondiale est chargé avec Pandas et inspecté vi
 4. **Score d'Attractivité :** moyenne arithmétique des 4 scores normalisés, puis tri décroissant et export de :
    - [`data/processed/Recommandations_Expansion_Academy.csv`](data/processed/Recommandations_Expansion_Academy.csv) (Top 10)
    - [`data/processed/Matrice_Pays_Indicateurs_Clean.csv`](data/processed/Matrice_Pays_Indicateurs_Clean.csv) (212 pays × 4 piliers)
-   - `Distribution_Indicateur_Exemple.png` (sauvegardé dans `docs/figures/`)
+   - `Distribution_Indicateur_Exemple.png` (sauvegardé localement dans `docs/figures/` si `docs/` existe, sinon à la racine du projet)
 
 ---
 
-## 3. Contenu complet et explications de la présentation finale (PPTX)
+## 3. Résultats clés et recommandations (Top 10)
 
-Cette section restitue et explique l'ensemble des **11 diapositives** du support final `Godinho_Mikael_2_presentation_072026.pptx` (stocké localement dans `docs/`).
+### Les 4 piliers retenus pour le modèle de scoring
 
----
+| Pilier métier | Indicateur EdStats retenu | Médiane mondiale | Rôle dans la décision |
+| :--- | :--- | :---: | :--- |
+| **Pouvoir d'achat** | `GDP per capita (constant 2005 US$)` | `5 759,44 $` | Solvabilité financière des foyers |
+| **Taille du marché** | `Population of the official age for secondary education, both sexes (number)` | `749 368,50` | Volume potentiel d'élèves cibles |
+| **Durée secondaire** | `Theoretical duration of secondary education (years)` | `6,00` ans | Durée globale du cycle secondaire |
+| **Durée lycée** | `Theoretical duration of upper secondary education (years)` | `3,00` ans | Adéquation avec le parcours second cycle / lycée |
 
-### Slide 1 — Page de titre
-- **Titre :** *Expansion Stratégique Internationale — Analyse Exploratoire des Données de la Banque Mondiale*
-- **Auteur :** Mikael Godinho • Data Team • EdTech Academy
-- **Message clé :** Cadrage exécutif de l'étude destinée à la direction pour éclairer les choix d'implantation internationale à partir de données macroéconomiques et éducatives fiables.
+Ces 4 critères indépendants (corrélation de Spearman ≤ `0,90`) sont imputés par la **médiane mondiale**, normalisés sur `[0, 100]` (Min-Max) puis agrégés par moyenne arithmétique équipondérée pour obtenir le `Score_Attractivite`.
 
----
+### Classement Top 10 des pays recommandés
 
-### Slide 2 — Contexte & Objectifs
-- **Le Défi :** *EdTech Academy*, start-up spécialisée dans la formation en ligne, souhaite s'implanter à l'international.
-- **La Cible :** Les lycéens et les étudiants universitaires à travers le monde.
-- **L'Objectif :** Mener une analyse de données macroéconomiques et éducatives pour identifier les pays à plus fort potentiel de ROI.
-- **La Source :** Open Data de la Banque Mondiale (*Education Statistics*).
-- **Explication :** Dès le départ, toute la sélection des données est guidée par un besoin business précis : exclure l'enseignement primaire/collège pour cibler le public lycée et supérieur, tout en vérifiant la solvabilité des marchés.
+Résultats issus de [`data/processed/Recommandations_Expansion_Academy.csv`](data/processed/Recommandations_Expansion_Academy.csv) :
 
----
-
-### Slide 3 — Méthodologie d'Audit & Nettoyage
-- **Audit Initial :** Analyse de la matrice principale de plus de **886 900 lignes et 70 colonnes** (`886 930 × 70`). Détection et suppression des colonnes vides (et contrôle des doublons).
-- **Filtre Géographique :** Élimination des zones agrégées (ex. *"Arab World"*) pour ne conserver que les **214 pays souverains** pertinents.
-- **Filtre Temporel :** Suppression des données prévisionnelles instables (`> 2017`) et de l'historique obsolète pré-numérique (`< 2005`).
-- **Explication :** Sans ce double nettoyage, un pays comme la France serait compté plusieurs fois (seul et dans les totaux régionaux européens/mondiaux) et les indicateurs seraient faussés par des prévisions non observées ou des chiffres antérieurs à la généralisation d'Internet.
-
----
-
-### Slide 4 — Réduction du Périmètre Métier
-- **Chiffre clé :** **`17` Indicateurs Stratégiques Validés**
-- **Approche en Entonnoir :** À partir des **`3 600` séries initiales** (`3 665` séries exactement), application d'un double filtrage :
-  - **Ciblage sémantique :** Isolement des mots-clés liés au public cible (`Secondary`, `Tertiary`, `Higher`, `15-24`) et exclusion stricte du collège (`Lower Secondary`).
-  - **Ciblage de qualité :** Analyse de complétude pour chaque indicateur ; seuls les indicateurs les plus documentés sur la période **2010–2015** ont été retenus.
-- **Explication :** Un indicateur pertinent sur le papier est inutilisable s'il n'est renseigné que par 20 pays. Croiser pertinence métier et densité de remplissage garantit une base de comparaison équitable entre pays.
-
----
-
-### Slide 5 — La Chasse aux Doublons Statistiques
-- **Problème posé :** Éviter qu'un pays marque deux fois des points sur le même critère en cas de données redondantes.
-- **Corrélations :** Confrontation des méthodes de **Pearson** et **Spearman**.
-- **Choix du rang (Spearman) :** Plus adapté et robuste pour lisser les écarts colossaux de volumes entre les géants mondiaux (Inde, Chine) et les petits États.
-- **Filtrage :** Tout indicateur avec une corrélation supérieure à **90 %** a été supprimé.
-- **Résultat :** **`13` indicateurs écartés** → **`4` piliers totalement indépendants** isolés pour le modèle final.
-- **Explication :** Par exemple, le PIB/habitant en dollars constants, en dollars courants et en PPA, ou encore le nombre de jeunes secondaires total, filles et garçons, mesurent la même réalité : les conserver tous surpondérerait artificiellement la richesse ou la démographie dans le score final.
-
----
-
-### Slide 6 — Les 4 Piliers d'Analyse Finaux
-1. **Le Pouvoir d'Achat** — *`GDP per capita (en $ US constants)`* : Mesure essentielle de la capacité financière des foyers.
-2. **La Taille du Marché** — *`Population of the official age for secondary education`* : Nombre total de jeunes cibles en âge d'être dans l'enseignement secondaire.
-3. **La Durée Secondaire** — *`Theoretical duration of secondary education`* : Combien d'années un élève reste globalement dans le système secondaire.
-4. **La Durée Lycée** — *`Theoretical duration of upper secondary education`* : Un standard fort pour modéliser notre parcours de second cycle.
-- **Explication :** Ces 4 piliers couvrent de façon orthogonale deux dimensions business complémentaires : la **demande potentielle & durée d'engagement** (taille de cohorte + durée d'études) et la **capacité à payer** (PIB par habitant).
-
----
-
-### Slide 7 — Construction de l'Algorithme de Notation
-- **Imputation :** Pour ne pas pénaliser un pays sur un simple « oubli » déclaratif, les valeurs manquantes sont remplacées par la **valeur médiane mondiale** du critère.
-- **Normalisation :** Les millions de dollars et les volumes démographiques ne se comparent pas directement. Tous les critères ont été mis à l'échelle pour s'exprimer sous forme de **note de `0` à `100`** (normalisation Min-Max).
-- **Score d'Attractivité :** La moyenne des quatre scores normalisés donne une note finale d'attractivité, créant un palmarès clair, transparent et fiable.
-- **Explication :** Le recours à la médiane (plutôt qu'à la moyenne) protège les imputations contre la distorsion causée par les extrêmes mondiaux, et la règle de calcul équipondérée sur 100 est immédiatement auditée par des décideurs non techniques.
-
----
-
-### Slide 8 — Le Top 10 Mondial Recommandé
-
-| Rang | Pays | Score / 100 |
+| Rang | Pays | Score d'Attractivité (/ 100) |
 | :---: | :--- | :---: |
 | **1** | **Inde** (`India`) | **58,98** |
 | **2** | **Saint-Marin** (`San Marino`) | **54,95** |
@@ -197,36 +145,15 @@ Cette section restitue et explique l'ensemble des **11 diapositives** du support
 | **9** | **Suisse** (`Switzerland`) | **46,91** |
 | **10** | **République Slovaque** (`Slovak Republic`) | **46,83** |
 
----
+### Lecture stratégique des résultats
 
-### Slide 9 — Top 5 : La Dominance Démographique et Économique
-- **Visuel :** Graphique en barres horizontales mettant en avant le Top 5 :
-  - **Inde :** `59,0`
-  - **Saint-Marin :** `55,0`
-  - **Monaco :** `52,6`
-  - **Luxembourg :** `52,0`
-  - **Liechtenstein :** `52,0`
-- **Conclusion présentée sur la slide :**
-  > *« L'Inde s'impose largement à la première place grâce à son immense volume démographique, suivie par un quatuor de micro-États et nations européennes à très fort pouvoir d'achat (Saint-Marin, Monaco, Luxembourg, Liechtenstein). »*
-- **Lecture stratégique / prise de recul :** Ce palmarès révèle deux profils de marchés très distincts :
-  - Un **géant démographique** (**Inde**, ~172,7 millions de jeunes en âge d'être au secondaire) qui capture la note maximale sur le pilier *Taille du marché*.
-  - Des **marchés européens à très fort pouvoir d'achat et longue scolarité** : si les micro-États (Saint-Marin, Monaco, Liechtenstein) obtiennent des scores élevés par leur PIB/habitant extrême et leur durée de scolarité, des pays de taille plus exploitable présents dans le Top 10 comme **l'Italie** (6e, ~4,5 M de jeunes et lycée de 5 ans), **l'Autriche** (8e), **la Suisse** (9e) ou la **République Slovaque** (10e) offrent un équilibre opérationnel concret entre volume d'élèves et solvabilité.
+- **Un géant démographique en tête (`India`, score `58,98`) :** avec environ `172,7` millions de jeunes en âge d'être au secondaire, l'Inde obtient le score maximal sur le pilier *Taille du marché*, malgré un PIB par habitant modeste (`1 532,02 $` constants 2005).
+- **Des micro-États et territoires à très haut pouvoir d'achat (`San Marino`, `Monaco`, `Luxembourg`, `Liechtenstein`, `Bermuda`) :** leurs PIB par habitant très élevés (`57 551 $` à `144 246 $`) et des durées de scolarité secondaire de `7` à `8` ans les propulsent dans le haut du classement, mais sur des viviers démographiques très réduits (et une population secondaire manquante pour Monaco, imputée par la médiane).
+- **Des marchés européens de taille exploitable à fort potentiel (`Italy`, `Austria`, `Switzerland`, `Slovak Republic`) :** l'**Italie** (6e, ~`4,5` millions de jeunes, `8` ans de secondaire dont `5` ans de lycée, `34 702,69 $`/hab.) ainsi que l'**Autriche**, la **Suisse** et la **République Slovaque** offrent un compromis opérationnel concret entre volume d'apprenants et capacité à payer.
 
 ---
 
-### Slide 10 — Reproductibilité & DevOps : Industrialisation du Process
-- **Message clé :** Les résultats de cette étude ne sont pas statiques ; ils ont été conçus pour être partagés, audités et mis à jour.
-- **Export des données :** La matrice finale normalisée et les recommandations ont été exportées en **CSV** (`data/processed/`) pour que les équipes business puissent opérer leurs propres projections.
-- **Garantie technique :** L'environnement de travail a été figé via le gestionnaire de paquets **`uv`** et un fichier **`pyproject.toml`** (complété par `uv.lock`). Tout collaborateur peut relancer le notebook sans conflit de dépendances.
-
----
-
-### Slide 11 — Clôture
-- **Message :** *Des questions ? Merci pour votre attention !* — **Mikael Godinho | Data Team | EdTech Academy**
-
----
-
-## 4. Processus complet de déploiement et d'exécution
+## 4. Processus complet d'installation et d'exécution
 
 ### Étape 1 — Prérequis
 
@@ -245,14 +172,14 @@ Cette section restitue et explique l'ensemble des **11 diapositives** du support
      uv --version
      ```
 
-### Étape 2 — Récupération du dépôt & installation de l'environnement (`uv`)
+### Étape 2 — Récupération du dépôt et installation de l'environnement (`uv`)
 
-1. Cloner le dépôt (ou se placer dans le dossier `p02-analyse-donnees-systemes-educatifs`) :
+1. Cloner le dépôt et se placer dans le dossier du projet :
    ```bash
-   git clone https://github.com/<votre-utilisateur>/p02-analyse-donnees-systemes-educatifs.git
+   git clone https://github.com/GodiForge/p02-analyse-donnees-systemes-educatifs.git
    cd p02-analyse-donnees-systemes-educatifs
    ```
-2. Créer l'environnement virtuel `.venv/` (Python 3.12) et installer les dépendances exactes verrouillées dans `uv.lock` :
+2. Créer l'environnement virtuel `.venv/` (Python 3.12) et installer les dépendances verrouillées dans `uv.lock` :
    ```bash
    uv sync
    ```
@@ -260,17 +187,17 @@ Cette section restitue et explique l'ensemble des **11 diapositives** du support
 
 ### Étape 3 — Mise en place des données sources (`data/raw/`)
 
-Les 5 fichiers CSV bruts de la Banque Mondiale étant exclus de GitHub (en raison de `EdStatsData.csv` qui pèse ~326 Mo), téléchargez-les depuis le portail officiel :
+Les 5 fichiers CSV bruts étant exclus de GitHub (en raison de `EdStatsData.csv` qui pèse ~326 Mo), téléchargez l'archive du jeu de données mise à disposition pour ce projet :
 
-- Source : [Education Statistics (EdStats) — World Bank Data Catalog](https://datacatalog.worldbank.org/search/dataset/0038480/education-statistics)
-- Placez ces 5 fichiers directement dans `data/raw/` :
+- **Archive ZIP (AWS / OpenClassrooms) :** [Projet+Python_Dataset_Edstats_csv.zip](https://s3-eu-west-1.amazonaws.com/static.oc-static.com/prod/courses/files/Parcours_data_scientist/Projet+-+Donn%C3%A9es+%C3%A9ducatives/Projet+Python_Dataset_Edstats_csv.zip)
+- Extrayez les 5 fichiers CSV directement dans `data/raw/` :
   - `data/raw/EdStatsData.csv`
   - `data/raw/EdStatsCountry.csv`
   - `data/raw/EdStatsSeries.csv`
   - `data/raw/EdStatsCountry-Series.csv`
   - `data/raw/EdStatsFootNote.csv`
 
-*(En local dans cet espace de travail, les 5 fichiers sont déjà présents dans `data/raw/`.)*
+*(Les consignes détaillées sont également rappelées dans [`data/raw/README.md`](data/raw/README.md).)*
 
 ### Étape 4 — Exécution du Notebook Jupyter
 
@@ -278,24 +205,6 @@ Les 5 fichiers CSV bruts de la Banque Mondiale étant exclus de GitHub (en raiso
    ```bash
    uv run python -m ipykernel install --user --name academy-expansion-data --display-name "Python (EdTech Academy P02)"
    ```
-2. Ouvrir [`notebooks/Godinho_Mikael_1_notebook_072026.ipynb`](notebooks/Godinho_Mikael_1_notebook_072026.ipynb) dans VS Code ou via Jupyter (`uv run --with jupyter jupyter lab`), sélectionner le noyau `.venv` et exécuter toutes les cellules (**Run All**).
+2. Ouvrir [`notebooks/analyse_exploratoire_edstats.ipynb`](notebooks/analyse_exploratoire_edstats.ipynb) dans VS Code ou via Jupyter (`uv run --with jupyter jupyter lab`), sélectionner le noyau `.venv` et exécuter toutes les cellules (**Run All**).
    - Les fichiers CSV de sortie sont écrits dans `data/processed/`.
-   - La figure exemple `Distribution_Indicateur_Exemple.png` est générée dans `docs/figures/`.
-
-### Étape 5 — Déploiement du projet sur GitHub
-
-1. Créer un nouveau dépôt vide sur GitHub nommé **`p02-analyse-donnees-systemes-educatifs`** (sans cocher *Add a README* ni *.gitignore*).
-2. Depuis le dossier `p02-analyse-donnees-systemes-educatifs/`, initialiser Git et contrôler ce qui sera suivi :
-   ```bash
-   git init
-   git branch -M main
-   git status
-   ```
-   > **Contrôle obligatoire avant commit :** vérifiez que `data/raw/EdStatsData.csv`, `docs/` et `.venv/` n'apparaissent **pas** dans `git status` (ils sont bloqués par `.gitignore`).
-3. Créer le premier commit et pousser sur GitHub :
-   ```bash
-   git add .
-   git commit -m "feat: initialisation du depot P02 EdTech Academy"
-   git remote add origin https://github.com/<votre-utilisateur>/p02-analyse-donnees-systemes-educatifs.git
-   git push -u origin main
-   ```
+   - La figure exemple `Distribution_Indicateur_Exemple.png` est générée localement (dans `docs/figures/` si `docs/` existe, sinon à la racine du projet).

@@ -16,7 +16,7 @@ data/raw/*.csv
 data/raw/*.xlsx
 data/raw/*.zip
 
-# Documentation locale, présentations et figures exportées (hors GitHub)
+# Figures et exports locaux (hors GitHub)
 docs/
 
 # Logs & système
